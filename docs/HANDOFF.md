@@ -38,3 +38,11 @@
 
 1. **GH 發布員接手**：依排隊順序建立 `peterkuo/ca-t2125-home`（Public）、推送本機 `main`、啟用 GitHub Pages（`main` `/`）、驗收正式網址 `https://peterkuo.github.io/ca-t2125-home/`、並投遞 `directory-queue`（帶 `data-region="CA"` 與 `Beta` 標記）同步至 `webApps`。
 2. **後續轉正（移除 Beta 前）**：補齊 18 語系 UI 翻譯、通過 5 角色黑盒假人驗貨（Persona QA），再編下一版正式發布。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T11:42:38.896Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/ca-t2125-home（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/ca-t2125-home/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs ca-t2125-home --sync --queue` 投遞至 `webApps` 待合批收錄。
