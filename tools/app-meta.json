@@ -1,0 +1,76 @@
+{
+  "slug": "ca-t2125-home",
+  "region": "CA",
+  "modelFamily": "M03",
+  "defaultLang": "en",
+  "themeColor": "#b91c1c",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "T2125 Home Office (Canada)",
+  "displayNameZh": "加拿大 T2125 居家辦公分攤",
+  "shortName": "T2125 Home CA",
+  "descriptionEn": "Calculate Canada CRA Form T2125 Part 7 Business-Use-of-Home deductions (dedicated or shared space ratio, ITA Sec. 18(12) net-income loss cap & carry-forward) plus Line 8523 50% Meals & Entertainment offline.",
+  "langs": ["en", "fr", "zh-TW"],
+  "presets": {
+    "standard": {
+      "spaceMode": "dedicated",
+      "workspaceSqFt": "150.00",
+      "totalHomeSqFt": "1500.00",
+      "hoursPerWeek": "40",
+      "annualHomeExpensesCad": "20000.00",
+      "netBusinessIncomeBeforeHomeCad": "50000.00",
+      "totalBusinessMealsCad": "1000.00"
+    },
+    "lossCap": {
+      "spaceMode": "dedicated",
+      "workspaceSqFt": "300.00",
+      "totalHomeSqFt": "2000.00",
+      "hoursPerWeek": "40",
+      "annualHomeExpensesCad": "20000.00",
+      "netBusinessIncomeBeforeHomeCad": "1500.00",
+      "totalBusinessMealsCad": "1200.00"
+    },
+    "sharedSpace": {
+      "spaceMode": "shared",
+      "workspaceSqFt": "200.00",
+      "totalHomeSqFt": "1000.00",
+      "hoursPerWeek": "42",
+      "annualHomeExpensesCad": "20000.00",
+      "netBusinessIncomeBeforeHomeCad": "50000.00",
+      "totalBusinessMealsCad": "800.00"
+    },
+    "zeroIncome": {
+      "spaceMode": "dedicated",
+      "workspaceSqFt": "150.00",
+      "totalHomeSqFt": "1500.00",
+      "hoursPerWeek": "40",
+      "annualHomeExpensesCad": "20000.00",
+      "netBusinessIncomeBeforeHomeCad": "0.00",
+      "totalBusinessMealsCad": "1200.00"
+    }
+  },
+  "directoryNames": {
+    "en": "T2125 Home Office (Canada)",
+    "zh-TW": "加拿大 T2125 居家辦公分攤",
+    "zh-CN": "加拿大 T2125 居家办公分摊",
+    "ja": "カナダ T2125 在宅経費計算",
+    "ko": "캐나다 T2125 재택경비 계산기",
+    "es": "Gastos Oficina T2125 (Canadá)",
+    "pt": "Despesas Home Office T2125 (Canadá)",
+    "fr": "Bureau à domicile T2125 (Canada)",
+    "de": "T2125 Homeoffice-Rechner (Kanada)",
+    "it": "Spese Casa-Ufficio T2125 (Canada)",
+    "ru": "Расчёт расходов T2125 (Канада)",
+    "tr": "T2125 Ev Ofisi Giderleri (Kanada)",
+    "ar": "حاسبة مصاريف المنزل T2125 (كندا)",
+    "hi": "कनाडा T2125 होम ऑफिस खर्च",
+    "bn": "কানাডা T2125 হোম অফিস খরচ",
+    "id": "Biaya Home Office T2125 (Kanada)",
+    "vi": "Chi phí làm tại nhà T2125 (Canada)",
+    "th": "คำนวณค่าใช้จ่ายโฮมออฟฟิศ T2125 (แคนาดา)"
+  },
+  "lawScopeZh": "加拿大 CRA Form T2125 Part 7 居家辦公費分攤（專用／共用空間比例、ITA Sec. 18(12) 淨利上限與結轉）及 Line 8523 餐飲 50% 扣抵之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "加拿大 CRA T2125 居家辦公分攤與餐飲 50% 試算即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（本年可扣居家、結轉下年、餐飲 50%）與完整明細",
+  "phoneReasonZh": "行動裝置快速查核 2026 加拿大 CRA T2125 居家辦公可扣額與結轉上限",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 CRA Form T2125 Part 7 / Sec. 18(12) / Line 8523 條文、明細與 A4 列印存檔"
+}

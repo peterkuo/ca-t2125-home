@@ -1,0 +1,154 @@
+{
+  "appId": "ca-t2125-home",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "spaceMode": "dedicated",
+    "workspaceSqFt": "150.00",
+    "totalHomeSqFt": "1500.00",
+    "hoursPerWeek": "40",
+    "annualHomeExpensesCad": "20000.00",
+    "netBusinessIncomeBeforeHomeCad": "50000.00",
+    "totalBusinessMealsCad": "1000.00"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "20,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "1000000000",
+      "extra": [
+        ["20000", 2000000],
+        ["20000.00", 2000000],
+        ["1234.56", 123456],
+        ["0.01", 1],
+        ["-1.00", null],
+        ["100.123", null]
+      ],
+      "basis": "CA-CAD-T2125: Strict non-negative CAD parser (0.00..10000000.00, 2dp / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "spaceModeField": {
+        "field": "spaceMode",
+        "outputId": "deductibleThisYearCad",
+        "evaluationDate": "2026-06-01",
+        "valid": ["shared", 47619],
+        "cases": [["", null], ["hybrid", null], ["exclusive", null]],
+        "basis": "Workspace mode enum (dedicated / shared)"
+      },
+      "workspaceSqFtField": {
+        "field": "workspaceSqFt",
+        "outputId": "deductibleThisYearCad",
+        "evaluationDate": "2026-06-01",
+        "valid": ["300.00", 400000],
+        "cases": [["", null], ["0.00", null], ["-10.00", null], ["1500.01", null], ["150.123", null]],
+        "basis": "Workspace area sq ft (0.01..totalHomeSqFt, <=2dp)"
+      },
+      "totalHomeSqFtField": {
+        "field": "totalHomeSqFt",
+        "outputId": "deductibleThisYearCad",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1000.00", 300000],
+        "cases": [["", null], ["0.00", null], ["-100.00", null], ["100000.01", null], ["1500.123", null]],
+        "basis": "Total finished home area sq ft (workspaceSqFt..100000.00, <=2dp)"
+      },
+      "hoursPerWeekField": {
+        "field": "hoursPerWeek",
+        "outputId": "effectiveUseBps",
+        "evaluationDate": "2026-06-01",
+        "valid": ["42", 1000],
+        "cases": [["", null], ["0", null], ["-5", null], ["169", null], ["40.5", null]],
+        "basis": "Business hours per week (integer 1..168)"
+      },
+      "annualHomeExpensesField": {
+        "field": "annualHomeExpensesCad",
+        "outputId": "deductibleThisYearCad",
+        "evaluationDate": "2026-06-01",
+        "valid": ["15000.00", 150000],
+        "cases": [["", null], ["-1.00", null], ["20,000.00", null], ["100.123", null], ["10000000.01", null]],
+        "basis": "Eligible annual home expenses in CAD (0.00..10000000.00, ungrouped, <=2dp)"
+      },
+      "netIncomeField": {
+        "field": "netBusinessIncomeBeforeHomeCad",
+        "outputId": "deductibleThisYearCad",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1500.00", 150000],
+        "cases": [["", null], ["-100.00", null], ["50,000.00", null], ["500.123", null]],
+        "basis": "Net business income before home-office deduction in CAD (0.00..100000000.00)"
+      },
+      "mealsField": {
+        "field": "totalBusinessMealsCad",
+        "outputId": "deductibleMealsCad",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1200.00", 60000],
+        "cases": [["", null], ["-10.00", null], ["1,200.00", null], ["50.123", null]],
+        "basis": "Total eligible business meals in CAD (0.00..10000000.00, 50% Line 8523)"
+      }
+    },
+    "boundaries": {
+      "lossCapCliff": {
+        "field": "netBusinessIncomeBeforeHomeCad",
+        "outputId": "carryForwardCad",
+        "evaluationDate": "2026-06-01",
+        "before": ["1999.99", 1],
+        "at": ["2000.00", 0],
+        "after": ["2000.01", 0],
+        "basis": "ITA Sec. 18(12) loss cap cliff around C$2,000.00 raw home deduction: $1,999.99->$0.01 carry-forward, $2,000.00->$0"
+      },
+      "mealsHalfUpCliff": {
+        "field": "totalBusinessMealsCad",
+        "outputId": "deductibleMealsCad",
+        "evaluationDate": "2026-06-01",
+        "before": ["0.01", 1],
+        "at": ["0.02", 1],
+        "after": ["0.03", 2],
+        "basis": "Line 8523 50% HALF_UP cent rounding: $0.01->$0.01, $0.02->$0.01, $0.03->$0.02"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1 (Default dedicated 10%): C$20k home, C$50k net, C$1k meals -> Home C$2,000, CF C$0, Meals C$500", {}, {"areaPctBps": 1000, "effectiveUseBps": 1000, "rawHomeDedCad": 200000, "deductibleThisYearCad": 200000, "carryForwardCad": 0, "lossCapApplied": false, "deductibleMealsCad": 50000, "nonDeductibleMealsCad": 50000, "totalClaimableThisYearCad": 250000}, "150/1500=10% * 20000 = 2000; net 50000 >= 2000; 50% of 1000 = 500"],
+    ["O02", "LAW-SPEC Case 2 (Loss cap): 300/2000=15%, C$20k home -> raw C$3k > C$1,500 net -> Ded C$1,500, CF C$1,500", {"workspaceSqFt": "300.00", "totalHomeSqFt": "2000.00", "netBusinessIncomeBeforeHomeCad": "1500.00", "totalBusinessMealsCad": "0.00"}, {"areaPctBps": 1500, "effectiveUseBps": 1500, "rawHomeDedCad": 300000, "deductibleThisYearCad": 150000, "carryForwardCad": 150000, "lossCapApplied": true, "deductibleMealsCad": 0, "totalClaimableThisYearCad": 150000}, "300/2000=15% * 20000 = 3000; capped at 1500; CF=1500"],
+    ["O03", "LAW-SPEC Case 3 (Zero net income): 150/1500=10%, C$20k home, C$0 net -> Ded C$0, CF C$2,000", {"netBusinessIncomeBeforeHomeCad": "0.00", "totalBusinessMealsCad": "0.00"}, {"rawHomeDedCad": 200000, "deductibleThisYearCad": 0, "carryForwardCad": 200000, "lossCapApplied": true, "totalClaimableThisYearCad": 0}, "Net income 0 caps home deduction to 0; full 2000 carried forward"],
+    ["O04", "LAW-SPEC Case 4 (Line 8523 Meals C$1,200): 50% deductible = C$600", {"totalBusinessMealsCad": "1200.00"}, {"deductibleMealsCad": 60000, "nonDeductibleMealsCad": 60000, "totalClaimableThisYearCad": 260000}, "50% of 1200 = 600; total 2000 + 600 = 2600"],
+    ["O05", "LAW-SPEC Case 5 (20% dedicated): 200/1000=20%, C$15k home, C$40k net -> Ded C$3,000", {"workspaceSqFt": "200.00", "totalHomeSqFt": "1000.00", "annualHomeExpensesCad": "15000.00", "netBusinessIncomeBeforeHomeCad": "40000.00", "totalBusinessMealsCad": "0.00"}, {"areaPctBps": 2000, "effectiveUseBps": 2000, "rawHomeDedCad": 300000, "deductibleThisYearCad": 300000, "carryForwardCad": 0, "lossCapApplied": false, "totalClaimableThisYearCad": 300000}, "200/1000=20% * 15000 = 3000"],
+    ["O06", "LAW-SPEC Case 6 (Shared 42/168 hrs): 200/1000=20% × 25% time = 5%, C$20k home -> Ded C$1,000", {"spaceMode": "shared", "hoursPerWeek": "42", "workspaceSqFt": "200.00", "totalHomeSqFt": "1000.00", "totalBusinessMealsCad": "0.00"}, {"areaPctBps": 2000, "effectiveUseBps": 500, "rawHomeDedCad": 100000, "deductibleThisYearCad": 100000, "carryForwardCad": 0, "lossCapApplied": false}, "20% * (42/168) = 5% * 20000 = 1000"],
+    ["O07", "Shared space 40/168 hrs, 150/1500=10% -> 2.38% (238 bps), C$20k home -> C$476.19", {"spaceMode": "shared", "hoursPerWeek": "40", "totalBusinessMealsCad": "0.00"}, {"areaPctBps": 1000, "effectiveUseBps": 238, "rawHomeDedCad": 47619, "deductibleThisYearCad": 47619, "carryForwardCad": 0}, "20000 * 150 * 40 / (1500 * 168) = 476.19047 -> 476.19"],
+    ["O08", "Shared space 84/168=50% time, 300/1500=20% area -> 10% effective, C$20k home -> C$2,000", {"spaceMode": "shared", "hoursPerWeek": "84", "workspaceSqFt": "300.00", "totalHomeSqFt": "1500.00", "totalBusinessMealsCad": "0.00"}, {"areaPctBps": 2000, "effectiveUseBps": 1000, "rawHomeDedCad": 200000, "deductibleThisYearCad": 200000}, "20% * 50% = 10% * 20000 = 2000"],
+    ["O09", "Shared space 168/168 hrs equals dedicated mode (10% -> C$2,000)", {"spaceMode": "shared", "hoursPerWeek": "168", "totalBusinessMealsCad": "0.00"}, {"areaPctBps": 1000, "effectiveUseBps": 1000, "rawHomeDedCad": 200000, "deductibleThisYearCad": 200000}, "168/168 = 1.0 matches dedicated"],
+    ["O10", "Shared space min 1 hr/wk: 168/1000 × 1/168 = 0.10% (10 bps), C$10k home -> C$10.00", {"spaceMode": "shared", "hoursPerWeek": "1", "workspaceSqFt": "168.00", "totalHomeSqFt": "1000.00", "annualHomeExpensesCad": "10000.00", "totalBusinessMealsCad": "0.00"}, {"areaPctBps": 1680, "effectiveUseBps": 10, "rawHomeDedCad": 1000, "deductibleThisYearCad": 1000}, "168*1/(1000*168) = 0.001 * 10000 = 10.00"],
+    ["O11", "LOSS CAP CLIFF: Net C$1,999.99 < raw C$2,000.00 -> Ded C$1,999.99, CF C$0.01", {"netBusinessIncomeBeforeHomeCad": "1999.99", "totalBusinessMealsCad": "0.00"}, {"rawHomeDedCad": 200000, "deductibleThisYearCad": 199999, "carryForwardCad": 1, "lossCapApplied": true}, "1 cent short triggers Sec. 18(12) cap"],
+    ["O12", "LOSS CAP CLIFF: Net exact C$2,000.00 == raw C$2,000.00 -> Ded C$2,000.00, CF C$0.00", {"netBusinessIncomeBeforeHomeCad": "2000.00", "totalBusinessMealsCad": "0.00"}, {"rawHomeDedCad": 200000, "deductibleThisYearCad": 200000, "carryForwardCad": 0, "lossCapApplied": false}, "Exact net income equals raw deduction; 0 carry-forward"],
+    ["O13", "LOSS CAP CLIFF: Net C$2,000.01 > raw C$2,000.00 -> Ded C$2,000.00, CF C$0.00", {"netBusinessIncomeBeforeHomeCad": "2000.01", "totalBusinessMealsCad": "0.00"}, {"rawHomeDedCad": 200000, "deductibleThisYearCad": 200000, "carryForwardCad": 0, "lossCapApplied": false}, "Net exceeds raw by 1 cent; full deduction allowed"],
+    ["O14", "Zero net income with C$1,200 meals: Home capped at C$0 (CF C$2k), Meals still C$600 claimable", {"netBusinessIncomeBeforeHomeCad": "0.00", "totalBusinessMealsCad": "1200.00"}, {"deductibleThisYearCad": 0, "carryForwardCad": 200000, "lossCapApplied": true, "deductibleMealsCad": 60000, "totalClaimableThisYearCad": 60000}, "Sec. 18(12) caps only home office, not Line 8523 meals"],
+    ["O15", "Zero home expenses with C$800 meals -> Home C$0, Meals C$400, Total C$400", {"annualHomeExpensesCad": "0.00", "totalBusinessMealsCad": "800.00"}, {"rawHomeDedCad": 0, "deductibleThisYearCad": 0, "carryForwardCad": 0, "lossCapApplied": false, "deductibleMealsCad": 40000, "totalClaimableThisYearCad": 40000}, "No home expenses; 50% of 800 meals = 400"],
+    ["O16", "All zero expenses (home C$0, meals C$0) -> Total claimable C$0", {"annualHomeExpensesCad": "0.00", "totalBusinessMealsCad": "0.00"}, {"rawHomeDedCad": 0, "deductibleThisYearCad": 0, "carryForwardCad": 0, "deductibleMealsCad": 0, "totalClaimableThisYearCad": 0}, "Zero inputs produce zero outputs"],
+    ["O17", "100% workspace == totalHomeSqFt (dedicated): 1000/1000, C$12k home -> Ded C$12,000", {"workspaceSqFt": "1000.00", "totalHomeSqFt": "1000.00", "annualHomeExpensesCad": "12000.00", "netBusinessIncomeBeforeHomeCad": "20000.00", "totalBusinessMealsCad": "0.00"}, {"areaPctBps": 10000, "effectiveUseBps": 10000, "rawHomeDedCad": 1200000, "deductibleThisYearCad": 1200000, "carryForwardCad": 0}, "100% dedicated area ratio"],
+    ["O18", "100% workspace, shared 56/168 = 1/3 -> 33.33% (3333 bps), C$12k home -> C$4,000", {"spaceMode": "shared", "hoursPerWeek": "56", "workspaceSqFt": "1000.00", "totalHomeSqFt": "1000.00", "annualHomeExpensesCad": "12000.00", "totalBusinessMealsCad": "0.00"}, {"areaPctBps": 10000, "effectiveUseBps": 3333, "rawHomeDedCad": 400000, "deductibleThisYearCad": 400000}, "100% * (56/168) = 1/3 * 12000 = 4000"],
+    ["O19", "MEALS HALF_UP: C$0.01 -> 50% = C$0.005 -> C$0.01 deductible, C$0.00 non-deductible", {"totalBusinessMealsCad": "0.01"}, {"deductibleMealsCad": 1, "nonDeductibleMealsCad": 0}, "0.5 cent rounds HALF_UP to 1 cent"],
+    ["O20", "MEALS HALF_UP: C$0.02 -> 50% = C$0.01 deductible, C$0.01 non-deductible", {"totalBusinessMealsCad": "0.02"}, {"deductibleMealsCad": 1, "nonDeductibleMealsCad": 1}, "Exact 1 cent each"],
+    ["O21", "MEALS HALF_UP: C$0.03 -> 50% = C$0.015 -> C$0.02 deductible, C$0.01 non-deductible", {"totalBusinessMealsCad": "0.03"}, {"deductibleMealsCad": 2, "nonDeductibleMealsCad": 1}, "1.5 cents rounds HALF_UP to 2 cents"],
+    ["O22", "MEALS HALF_UP: C$123.45 -> 50% = C$61.725 -> C$61.73 deductible, C$61.72 non-deductible", {"totalBusinessMealsCad": "123.45"}, {"deductibleMealsCad": 6173, "nonDeductibleMealsCad": 6172}, "12345 * 50 / 100 = 6172.5 -> 6173"],
+    ["O23", "HOME HALF_UP: 50% of C$0.01 -> C$0.005 -> C$0.01", {"workspaceSqFt": "1.00", "totalHomeSqFt": "2.00", "annualHomeExpensesCad": "0.01", "totalBusinessMealsCad": "0.00"}, {"areaPctBps": 5000, "rawHomeDedCad": 1, "deductibleThisYearCad": 1}, "0.5 cent rounds HALF_UP to 1 cent"],
+    ["O24", "HOME HALF_UP: 1/3 of C$100.00 -> C$33.3333 -> C$33.33", {"workspaceSqFt": "100.00", "totalHomeSqFt": "300.00", "annualHomeExpensesCad": "100.00", "totalBusinessMealsCad": "0.00"}, {"areaPctBps": 3333, "rawHomeDedCad": 3333, "deductibleThisYearCad": 3333}, "10000 / 3 = 3333.33 -> 3333"],
+    ["O25", "HOME HALF_UP: 2/3 of C$100.00 -> C$66.6667 -> C$66.67", {"workspaceSqFt": "200.00", "totalHomeSqFt": "300.00", "annualHomeExpensesCad": "100.00", "totalBusinessMealsCad": "0.00"}, {"areaPctBps": 6667, "rawHomeDedCad": 6667, "deductibleThisYearCad": 6667}, "20000 / 3 = 6666.67 -> 6667"],
+    ["O26", "Toronto condo renter dedicated office: 120/640=18.75%, C$31.2k home, C$2.4k meals -> Home C$5,850, Meals C$1,200", {"workspaceSqFt": "120.00", "totalHomeSqFt": "640.00", "annualHomeExpensesCad": "31200.00", "netBusinessIncomeBeforeHomeCad": "85000.00", "totalBusinessMealsCad": "2400.00"}, {"areaPctBps": 1875, "effectiveUseBps": 1875, "rawHomeDedCad": 585000, "deductibleThisYearCad": 585000, "carryForwardCad": 0, "deductibleMealsCad": 120000, "totalClaimableThisYearCad": 705000}, "31200 * 120 / 640 = 5850; meals 1200; total 7050"],
+    ["O27", "Montreal freelancer shared dining room: 100/800=12.5% × 35/168, C$19.2k home, C$650 meals -> Home C$500, Meals C$325", {"spaceMode": "shared", "hoursPerWeek": "35", "workspaceSqFt": "100.00", "totalHomeSqFt": "800.00", "annualHomeExpensesCad": "19200.00", "netBusinessIncomeBeforeHomeCad": "45000.00", "totalBusinessMealsCad": "650.00"}, {"areaPctBps": 1250, "effectiveUseBps": 260, "rawHomeDedCad": 50000, "deductibleThisYearCad": 50000, "carryForwardCad": 0, "deductibleMealsCad": 32500, "totalClaimableThisYearCad": 82500}, "19200 * 3500 / 134400 = 500.00 exact; meals 325; total 825"],
+    ["O28", "Vancouver homeowner dedicated studio + loss cap: 250/2000=12.5%, C$44k home -> raw C$5.5k, net C$4k -> Ded C$4k, CF C$1.5k, Meals C$450", {"workspaceSqFt": "250.00", "totalHomeSqFt": "2000.00", "annualHomeExpensesCad": "44000.00", "netBusinessIncomeBeforeHomeCad": "4000.00", "totalBusinessMealsCad": "900.00"}, {"areaPctBps": 1250, "rawHomeDedCad": 550000, "deductibleThisYearCad": 400000, "carryForwardCad": 150000, "lossCapApplied": true, "deductibleMealsCad": 45000, "totalClaimableThisYearCad": 445000}, "44000*0.125=5500; cap 4000; CF 1500; meals 450; total 4450"],
+    ["O29", "Calgary contractor dedicated basement: 400/1600=25%, C$28.8k home, C$3.5k meals -> Home C$7,200, Meals C$1,750", {"workspaceSqFt": "400.00", "totalHomeSqFt": "1600.00", "annualHomeExpensesCad": "28800.00", "netBusinessIncomeBeforeHomeCad": "110000.00", "totalBusinessMealsCad": "3500.00"}, {"areaPctBps": 2500, "effectiveUseBps": 2500, "rawHomeDedCad": 720000, "deductibleThisYearCad": 720000, "carryForwardCad": 0, "deductibleMealsCad": 175000, "totalClaimableThisYearCad": 895000}, "28800*0.25=7200; meals 1750; total 8950"],
+    ["O30", "Shared space with Sec. 18(12) loss cap: 400/1000 × 84/168 = 20%, C$24k home -> raw C$4.8k, net C$3k -> Ded C$3k, CF C$1.8k", {"spaceMode": "shared", "hoursPerWeek": "84", "workspaceSqFt": "400.00", "totalHomeSqFt": "1000.00", "annualHomeExpensesCad": "24000.00", "netBusinessIncomeBeforeHomeCad": "3000.00", "totalBusinessMealsCad": "500.00"}, {"areaPctBps": 4000, "effectiveUseBps": 2000, "rawHomeDedCad": 480000, "deductibleThisYearCad": 300000, "carryForwardCad": 180000, "lossCapApplied": true, "deductibleMealsCad": 25000, "totalClaimableThisYearCad": 325000}, "24000*0.20=4800; cap 3000; CF 1800; meals 250"],
+    ["O31", "Decimal sq ft exactness: 125.50 / 1255.00 = 10.00%, C$18k home -> Ded C$1,800", {"workspaceSqFt": "125.50", "totalHomeSqFt": "1255.00", "annualHomeExpensesCad": "18000.00", "netBusinessIncomeBeforeHomeCad": "25000.00", "totalBusinessMealsCad": "0.00"}, {"areaPctBps": 1000, "effectiveUseBps": 1000, "rawHomeDedCad": 180000, "deductibleThisYearCad": 180000, "carryForwardCad": 0}, "125.50/1255.00 = 0.10 * 18000 = 1800"],
+    ["O32", "MAX BOUNDARY: C$10M home (10% = C$1M), C$100M net, C$10M meals (50% = C$5M) -> Total C$6M", {"annualHomeExpensesCad": "10000000.00", "netBusinessIncomeBeforeHomeCad": "100000000.00", "totalBusinessMealsCad": "10000000.00"}, {"rawHomeDedCad": 100000000, "deductibleThisYearCad": 100000000, "carryForwardCad": 0, "deductibleMealsCad": 500000000, "totalClaimableThisYearCad": 600000000}, "Max boundary overflow-free integer cents"],
+    ["O33", "WINDOW START 2026-01-01: Default dedicated case active", {}, {"rawHomeDedCad": 200000, "deductibleThisYearCad": 200000, "carryForwardCad": 0, "deductibleMealsCad": 50000, "totalClaimableThisYearCad": 250000}, "Effective start date 2026-01-01 active", "2026-01-01", "boundary"],
+    ["O34", "WINDOW END 2026-12-31: Default dedicated case active", {}, {"rawHomeDedCad": 200000, "deductibleThisYearCad": 200000, "carryForwardCad": 0, "deductibleMealsCad": 50000, "totalClaimableThisYearCad": 250000}, "Effective end date 2026-12-31 active", "2026-12-31", "boundary"]
+  ]
+}

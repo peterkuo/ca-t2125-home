@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "ca-t2125-home",
+  "defaultLang": "en",
+  "accent": "#b91c1c",
+  "accentSoft": "#fef2f2",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "03514fde1d28cb1e19bf6a83e7c20f30c95384405b5063a032e7d4680db0a4db",
+    "site.js": "6e4ef05f3ba012d0e51ce3e6df34de95fa8640b754c99739ad5913823b9c4ce1",
+    "download.js": "e759ae8c013ae39485088d970a282a3a442edfbec9c67cd82c4b6c4ddc52f7a7",
+    "style.css": "5a6c8a1730b69ee704306ce666df4b452930e2cb09b3f3e3f8326e9b115a6dbf"
+  }
+}

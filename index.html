@@ -1,306 +1,226 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="CA">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Calculate eligible Canada CRA T2125 business-use-of-home percentages (floor area and hours) across rent, utilities, and internet with CSV and print summary. 100% local and offline.">
+  <meta name="theme-color" content="#b91c1c">
+  <meta name="description" content="Calculate Canada CRA Form T2125 Part 7 Business-Use-of-Home deductions (dedicated or shared space ratio, ITA Sec. 18(12) net-income loss cap &amp; carry-forward) plus Line 8523 50% Meals &amp; Entertainment offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="T2125 Home Office (Canada)">
-  <meta property="og:description" content="Calculate eligible Canada CRA T2125 business-use-of-home deductions locally and offline.">
-  <title>T2125 Home Office</title>
+  <meta property="og:title" content="T2125 Home Office (Canada) — CRA 2026">
+  <meta property="og:description" content="Offline CRA Form T2125 Part 7 home-office deduction, Sec. 18(12) carry-forward, and Line 8523 50% meals calculator.">
+  <title>T2125 Home Office (Canada) — CRA 2026</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
-  <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Skip to calculator</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
-        <strong data-text="appTitle">T2125 Home Office</strong>
-        <span class="region-tag" data-text="regionBadge" dir="ltr">CA · CRA</span>
-        <small id="version" dir="ltr"></small>
-        <small class="byline" dir="ltr">by TaiOne</small>
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M6.5 11.5L12 7l5.5 4.5V17h-3.5v-3.5h-4V17H6.5z" fill="none"></path>
+          </svg>
+          <strong data-text="appName">T2125 Home Office (CA)</strong>
+        </div>
+        <span class="sub" data-text="appSub">CRA Form T2125 Part 7 · ITA Sec. 18(12) Loss Cap &amp; Carry-Forward · Line 8523 Meals 50%</span>
       </div>
-      <button id="help" type="button" aria-label="Help &amp; Settings" aria-haspopup="dialog">?</button>
+      <div class="top-actions">
+        <label class="sr-only" for="langSelect" data-text="langLabel">Language</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="fr">FR</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="ca-t2125-home-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline HTML</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Info</button>
+      </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-top">
-        <span class="hero-label" data-text="heroLabel">Eligible Home Office Deduction</span>
-        <span class="pct-pill" dir="ltr"><span data-text="areaFormulaLabel">Business-use %</span>: <strong id="effectivePct">0.00%</strong></span>
-      </div>
-      <output id="totalDeductible" dir="ltr">$0.00</output>
-      <p id="formulaDetail" class="formula-detail" dir="ltr"></p>
-      <div id="emptyPrompt" class="empty-prompt">
-        <span data-text="heroEmptyHint">Enter your workspace area and household expenses below, or load a sample.</span>
-        <button id="loadSample" type="button" class="btn-ghost" data-text="loadSample">Load sample</button>
-      </div>
-      <div class="breakdown-grid">
-        <div class="breakdown-item">
-          <span data-text="breakdownRent">Rent</span>
-          <strong id="outRent" dir="ltr">$0.00</strong>
-        </div>
-        <div class="breakdown-item">
-          <span data-text="breakdownUtilities">Utilities</span>
-          <strong id="outUtilities" dir="ltr">$0.00</strong>
-        </div>
-        <div class="breakdown-item">
-          <span data-text="breakdownInternet">Internet</span>
-          <strong id="outInternet" dir="ltr">$0.00</strong>
-        </div>
-        <div class="breakdown-item">
-          <span data-text="breakdownOther">Other (7C–7F)</span>
-          <strong id="outOther" dir="ltr">$0.00</strong>
-        </div>
-      </div>
-      <div id="capRow" class="cap-row" hidden>
-        <div>
-          <span data-text="claimableLabel">Claimable this year</span>
-          <strong id="outClaimable" dir="ltr">$0.00</strong>
-        </div>
-        <div>
-          <span data-text="carryForwardLabel">Carry-forward</span>
-          <strong id="outCarryForward" dir="ltr">$0.00</strong>
-        </div>
-      </div>
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-primary" data-text="copySummary">Copy summary</button>
-        <button id="exportCsv" type="button" class="btn-secondary" data-text="exportCsv">Export CSV</button>
-        <button id="printSummary" type="button" class="btn-secondary" data-text="printSummary">Print / PDF</button>
-      </div>
-      <textarea id="copyFallback" class="copy-fallback" rows="6" readonly hidden aria-label="Copy summary text"></textarea>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">CA 2026 (CRA T2125): Dedicated area % or Shared area × (hrs/168) · Sec. 18(12) Net-Income Cap &amp; Carry-Forward · Line 8523 Meals 50%</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="T2125 Summary">
+      <div class="ms-item"><span data-text="msHomeDed">Home Ded.</span><strong id="msHomeDedVal">C$2,000.00</strong></div>
+      <div class="ms-item"><span data-text="msCarryFwd">Carry-Fwd</span><strong id="msCarryFwdVal">C$0.00</strong></div>
+      <div class="ms-item"><span data-text="msMeals">Meals 50%</span><strong id="msMealsVal">C$500.00</strong></div>
     </section>
 
-    <div class="workspace-grid">
-      <section class="card">
-        <div class="card-head">
-          <h2 data-text="secSpace">1. Workspace Ratio (Part 7)</h2>
-          <div class="segmented" role="group" aria-label="Area unit">
-            <button id="unitSqft" type="button" class="seg-btn active" data-text="unitSqft">sq ft</button>
-            <button id="unitSqm" type="button" class="seg-btn" data-text="unitSqm">m²</button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Workspace, Expenses &amp; Meals (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Reset</button>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="standard" data-text="presetStandard">Dedicated 10%</button>
+          <button type="button" class="chip" data-preset="lossCap" data-text="presetLossCap">Loss Cap (C$1.5k)</button>
+          <button type="button" class="chip" data-preset="sharedSpace" data-text="presetShared">Shared 42h/wk</button>
+          <button type="button" class="chip" data-preset="zeroIncome" data-text="presetZeroInc">Zero Net Income</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="spaceMode" data-text="lblSpaceMode">Workspace Usage (Part 7)</label>
+            <select id="spaceMode" name="spaceMode">
+              <option value="dedicated" data-text="optDedicated" selected>Dedicated room (100%)</option>
+              <option value="shared" data-text="optShared">Shared space (hrs/168)</option>
+            </select>
+            <small class="hint" data-text="hintSpaceMode">Dedicated room uses area % only (CRA default). Shared space also prorates by business hours / 168.</small>
           </div>
-        </div>
-        <div class="field-pair">
-          <label class="field">
-            <span data-text="officeAreaLabel">Business area</span>
-            <span class="input-wrap">
-              <input id="officeArea" type="number" inputmode="decimal" min="0" step="any" placeholder="150">
-              <span class="unit-suffix" dir="ltr">sq ft</span>
-            </span>
-          </label>
-          <label class="field">
-            <span data-text="totalAreaLabel">Total home area</span>
-            <span class="input-wrap">
-              <input id="totalArea" type="number" inputmode="decimal" min="0" step="any" placeholder="1000">
-              <span class="unit-suffix" dir="ltr">sq ft</span>
-            </span>
-          </label>
-        </div>
-        <p id="areaWarning" class="inline-warn" hidden data-text="areaWarnExceeds"></p>
-
-        <div class="field">
-          <span class="field-title" data-text="spaceModeLabel">Room usage</span>
-          <div class="segmented full" role="group" aria-label="Room usage">
-            <button id="modeShared" type="button" class="seg-btn active" data-text="modeShared">Shared space</button>
-            <button id="modeDedicated" type="button" class="seg-btn" data-text="modeDedicated">Dedicated room</button>
-          </div>
-        </div>
-
-        <div class="field-pair">
-          <label id="hoursField" class="field">
-            <span data-text="hoursLabel">Business hours / week</span>
-            <span class="input-wrap">
-              <input id="hoursPerWeek" type="number" inputmode="decimal" min="0" max="168" step="any" placeholder="40">
-              <span class="unit-suffix" dir="ltr">h/wk</span>
-            </span>
-            <small class="hint" data-text="hoursHint">Out of 168 hrs/week</small>
-          </label>
-          <label class="field">
-            <span data-text="monthsLabel">Months operated</span>
-            <span class="input-wrap">
-              <input id="months" type="number" inputmode="numeric" min="1" max="12" step="1" placeholder="12">
-              <span class="unit-suffix" dir="ltr">mo</span>
-            </span>
-            <small class="hint" data-text="monthsHint">Out of 12 months</small>
-          </label>
-        </div>
-        <p id="hoursWarning" class="inline-warn" hidden data-text="hoursWarnExceeds"></p>
-      </section>
-
-      <section class="card">
-        <div class="card-head">
-          <h2 data-text="secExpenses">2. Household Expenses (CAD)</h2>
-        </div>
-        <p class="card-note" data-text="expensesHint">Enter annual totals for the year (automatically prorated if under 12 months).</p>
-
-        <div class="field-stack">
-          <label class="field">
-            <span data-text="rentLabel">Rent (Part 7 · Other)</span>
-            <span class="input-wrap">
-              <span class="prefix" dir="ltr">$</span>
-              <input id="rent" type="number" inputmode="decimal" min="0" step="any" placeholder="24000">
-            </span>
-          </label>
-
-          <label class="field">
-            <span data-text="utilitiesLabel">Utilities (Heat, Hydro, Water)</span>
-            <span class="input-wrap">
-              <span class="prefix" dir="ltr">$</span>
-              <input id="utilities" type="number" inputmode="decimal" min="0" step="any" placeholder="2400">
-            </span>
-          </label>
-
           <div class="field">
-            <div class="field-top-row">
-              <span class="field-title" data-text="internetLabel">Internet</span>
-              <div class="segmented compact" role="group" aria-label="Internet split mode">
-                <button id="internetSame" type="button" class="seg-btn active" data-text="internetSame">Same %</button>
-                <button id="internetCustom" type="button" class="seg-btn" data-text="internetCustom">Custom %</button>
-              </div>
-            </div>
-            <div class="internet-inputs">
-              <label class="input-wrap" aria-label="Internet annual cost">
-                <span class="prefix" dir="ltr">$</span>
-                <input id="internet" type="number" inputmode="decimal" min="0" step="any" placeholder="960">
-              </label>
-              <label id="internetCustomWrap" class="input-wrap custom-pct" hidden aria-label="Internet business percentage">
-                <input id="internetCustomPct" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="50">
-                <span class="unit-suffix" dir="ltr">%</span>
-              </label>
-            </div>
+            <label for="workspaceSqFt" data-text="lblWorkspace">Workspace Area (sq ft)</label>
+            <input id="workspaceSqFt" name="workspaceSqFt" type="text" inputmode="decimal" autocomplete="off" value="150.00">
+            <small class="hint" data-text="hintWorkspace">Home office area (0.01–100,000, &le; total home area).</small>
           </div>
-
-          <label class="field">
-            <span data-text="netIncomeLabel">Net business income before home office (optional)</span>
-            <span class="input-wrap">
-              <span class="prefix" dir="ltr">$</span>
-              <input id="netIncomeCap" type="number" inputmode="decimal" min="0" step="any" placeholder="—">
-            </span>
-            <small class="hint" data-text="netIncomeHint">CRA Line 9945 cap: deductions cannot create a loss; excess carries forward.</small>
-          </label>
+          <div class="field">
+            <label for="totalHomeSqFt" data-text="lblTotalHome">Total Home Area (sq ft)</label>
+            <input id="totalHomeSqFt" name="totalHomeSqFt" type="text" inputmode="decimal" autocomplete="off" value="1500.00">
+            <small class="hint" data-text="hintTotalHome">Total finished area of the home (0.01–100,000).</small>
+          </div>
+          <div class="field">
+            <label for="hoursPerWeek" data-text="lblHours">Business Hours / Week</label>
+            <input id="hoursPerWeek" name="hoursPerWeek" type="text" inputmode="numeric" autocomplete="off" value="40">
+            <small class="hint" data-text="hintHours">Integer 1–168 (applied only in Shared space mode).</small>
+          </div>
+          <div class="field">
+            <label for="annualHomeExpensesCad" data-text="lblHomeExp">Annual Home Expenses (CAD)</label>
+            <input id="annualHomeExpensesCad" name="annualHomeExpensesCad" type="text" inputmode="decimal" autocomplete="off" value="20000.00">
+            <small class="hint" data-text="hintHomeExp">Rent or mortgage interest, property tax, heat, hydro, water, insurance, maintenance (no principal).</small>
+          </div>
+          <div class="field">
+            <label for="netBusinessIncomeBeforeHomeCad" data-text="lblNetIncome">Net Business Income Before Home (CAD)</label>
+            <input id="netBusinessIncomeBeforeHomeCad" name="netBusinessIncomeBeforeHomeCad" type="text" inputmode="decimal" autocomplete="off" value="50000.00">
+            <small class="hint" data-text="hintNetIncome">ITA Sec. 18(12): home deduction cannot exceed net business income; excess carries forward.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="totalBusinessMealsCad" data-text="lblMeals">Total Business Meals Receipts (CAD · Line 8523)</label>
+            <input id="totalBusinessMealsCad" name="totalBusinessMealsCad" type="text" inputmode="decimal" autocomplete="off" value="1000.00">
+            <small class="hint" data-text="hintMeals">Eligible client/travel meal receipts (50% statutory deductible limit on Line 8523).</small>
+          </div>
         </div>
 
-        <details id="moreLines" class="more-lines">
-          <summary data-text="moreLinesSummary">Homeowner &amp; detailed T2125 lines (7C–7F)</summary>
-          <div class="field-pair">
-            <label class="field">
-              <span data-text="insuranceLabel">Home insurance (Line 7C)</span>
-              <span class="input-wrap">
-                <span class="prefix" dir="ltr">$</span>
-                <input id="insurance" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
-              </span>
-            </label>
-            <label class="field">
-              <span data-text="maintenanceLabel">Maintenance &amp; repairs (Line 7D)</span>
-              <span class="input-wrap">
-                <span class="prefix" dir="ltr">$</span>
-                <input id="maintenance" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
-              </span>
-            </label>
-            <label class="field">
-              <span data-text="mortgageInterestLabel">Mortgage interest only (Line 7E)</span>
-              <span class="input-wrap">
-                <span class="prefix" dir="ltr">$</span>
-                <input id="mortgageInterest" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
-              </span>
-            </label>
-            <label class="field">
-              <span data-text="propertyTaxLabel">Property taxes (Line 7F)</span>
-              <span class="input-wrap">
-                <span class="prefix" dir="ltr">$</span>
-                <input id="propertyTax" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
-              </span>
-            </label>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Save in this browser</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Clear saved data</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirm clear?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancel</button>
           </div>
-        </details>
+        </div>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">T2125 Deductions &amp; Carry-Forward</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copy</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Export CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Share</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Print A4</button>
+          </div>
+        </div>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiHomeDed">Home Ded. This Year (9945)</span>
+            <strong id="kpiHomeDedVal" class="kpi-value">C$2,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiCarryFwd">Carry-Forward (Sec. 18(12))</span>
+            <strong id="kpiCarryFwdVal" class="kpi-value">C$0.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiMeals">Deductible Meals (Line 8523)</span>
+            <strong id="kpiMealsVal" class="kpi-value">C$500.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiTotalClaim">Total Claimable This Year</span>
+            <strong id="kpiTotalClaimVal" class="kpi-value">C$2,500.00</strong>
+          </div>
+        </div>
+
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">CRA Form T2125 Statutory Breakdown</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowSpaceMode">Workspace Mode</dt><dd id="rowSpaceModeVal">—</dd></div>
+            <div><dt data-text="rowAreaPct">Floor Area Ratio</dt><dd id="rowAreaPctVal">—</dd></div>
+            <div><dt data-text="rowEffectivePct">Effective Business-Use %</dt><dd id="rowEffectivePctVal">—</dd></div>
+            <div><dt data-text="rowRawHomeDed">Unrestricted Home Deduction</dt><dd id="rowRawHomeDedVal">—</dd></div>
+            <div><dt data-text="rowLossCap">Sec. 18(12) Loss Cap Status</dt><dd id="rowLossCapVal">—</dd></div>
+            <div><dt data-text="rowDedThisYear">Claimable Home Office (Line 9945)</dt><dd id="rowDedThisYearVal">—</dd></div>
+            <div><dt data-text="rowCarryForward">Carry-Forward to Future Years</dt><dd id="rowCarryForwardVal">—</dd></div>
+            <div><dt data-text="rowDedMeals">Deductible Meals (50% · Line 8523)</dt><dd id="rowDedMealsVal">—</dd></div>
+            <div><dt data-text="rowNonDedMeals">Non-Deductible Meals (50%)</dt><dd id="rowNonDedMealsVal">—</dd></div>
+            <div><dt data-text="rowTotalClaimable">Combined T2125 Claimable Total</dt><dd id="rowTotalClaimableVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Clipboard unavailable — copy the text below:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Close</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
       </section>
     </div>
 
-    <div class="clear-row">
-      <button id="reset" type="button" class="btn-danger-muted" data-text="clear">Clear all</button>
-      <button id="undoClear" type="button" class="btn-undo" data-text="undoClear" hidden>Undo</button>
-    </div>
-
-    <p class="disclaimer" data-text="disclaimer">For local estimation only — not formal legal or tax advice.</p>
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Official CRA Sources (2026) &amp; Notes</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/sole-proprietorships-partnerships/report-business-income-expenses/completing-form-t2125/business-use-home-expenses.html" target="_blank" rel="noopener noreferrer">Canada Revenue Agency (CRA) — Form T2125 Part 7: Business-Use-of-Home Expenses &amp; Sec. 18(12)</a></li>
+        <li><a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/sole-proprietorships-partnerships/report-business-income-expenses/completing-form-t2125/line-8523-meals-entertainment.html" target="_blank" rel="noopener noreferrer">Canada Revenue Agency (CRA) — Form T2125 Line 8523: Meals and Entertainment (50% Limit)</a></li>
+      </ul>
+    </section>
   </main>
 
-  <section id="printSheet" class="print-sheet" aria-hidden="true">
-    <h1 data-text="printHeading">CRA T2125 Part 7 — Business-Use-of-Home Worksheet</h1>
-    <p id="printMeta"></p>
-    <table>
-      <thead>
-        <tr>
-          <th data-text="printColItem">Expense / Metric</th>
-          <th data-text="printColRef">T2125 Ref</th>
-          <th data-text="printColPaid">Total Paid</th>
-          <th data-text="printColPct">Business %</th>
-          <th data-text="printColDeductible">Deductible</th>
-        </tr>
-      </thead>
-      <tbody id="printRows"></tbody>
-    </table>
-    <p class="print-disclaimer" data-text="disclaimer"></p>
-  </section>
-
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <div class="dialog-prefs">
-      <label class="pref-row">
-        <span data-text="language">Language</span>
-        <select id="language" aria-label="Language"></select>
-      </label>
-      <button id="copyShareUrl" type="button" class="btn-secondary full-width" data-text="copyShareUrl">Copy tool link</button>
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Info</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Close</button>
     </div>
-
-    <h3 data-text="helpRulesTitle">CRA T2125 Rules Used</h3>
-    <p data-text="helpRulesBody"></p>
-    <p class="privacy-note" data-text="helpPrivacyBody"></p>
-    <p class="disclaimer-dialog" data-text="disclaimer"></p>
-
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>ca-t2125-home-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="ca-t2125-home.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatic online updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Check for updates</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ca-t2125-home&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 </body>
 </html>

@@ -1,0 +1,74 @@
+{
+  "version": "1.2.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "CA-CAD-T2125: Strict non-negative CAD parser (0.00..10000000.00, 2dp / cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "spaceModeField": {
+      "kind": "field",
+      "basis": "Workspace mode enum (dedicated / shared)",
+      "regional": true
+    },
+    "workspaceSqFtField": {
+      "kind": "field",
+      "basis": "Workspace area sq ft (0.01..totalHomeSqFt, <=2dp)",
+      "regional": true
+    },
+    "totalHomeSqFtField": {
+      "kind": "field",
+      "basis": "Total finished home area sq ft (workspaceSqFt..100000.00, <=2dp)",
+      "regional": true
+    },
+    "hoursPerWeekField": {
+      "kind": "field",
+      "basis": "Business hours per week (integer 1..168)",
+      "regional": true
+    },
+    "annualHomeExpensesField": {
+      "kind": "field",
+      "basis": "Eligible annual home expenses in CAD (0.00..10000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "netIncomeField": {
+      "kind": "field",
+      "basis": "Net business income before home-office deduction in CAD (0.00..100000000.00)",
+      "regional": true
+    },
+    "mealsField": {
+      "kind": "field",
+      "basis": "Total eligible business meals in CAD (0.00..10000000.00, 50% Line 8523)",
+      "regional": true
+    },
+    "lossCapCliff": {
+      "kind": "boundary",
+      "basis": "ITA Sec. 18(12) loss cap cliff around C$2,000.00 raw home deduction: $1,999.99->$0.01 carry-forward, $2,000.00->$0",
+      "regional": true
+    },
+    "mealsHalfUpCliff": {
+      "kind": "boundary",
+      "basis": "Line 8523 50% HALF_UP cent rounding: $0.01->$0.01, $0.02->$0.01, $0.03->$0.02",
+      "regional": true
+    }
+  }
+}

@@ -1,0 +1,293 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "20,000.00",
+      null
+    ],
+    "min": "0",
+    "max": "1000000000",
+    "extra": [
+      [
+        "20000",
+        2000000
+      ],
+      [
+        "20000.00",
+        2000000
+      ],
+      [
+        "1234.56",
+        123456
+      ],
+      [
+        "0.01",
+        1
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "100.123",
+        null
+      ]
+    ],
+    "basis": "CA-CAD-T2125: Strict non-negative CAD parser (0.00..10000000.00, 2dp / cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "spaceModeField": {
+      "field": "spaceMode",
+      "outputId": "deductibleThisYearCad",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "shared",
+        47619
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "hybrid",
+          null
+        ],
+        [
+          "exclusive",
+          null
+        ]
+      ],
+      "basis": "Workspace mode enum (dedicated / shared)"
+    },
+    "workspaceSqFtField": {
+      "field": "workspaceSqFt",
+      "outputId": "deductibleThisYearCad",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "300.00",
+        400000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0.00",
+          null
+        ],
+        [
+          "-10.00",
+          null
+        ],
+        [
+          "1500.01",
+          null
+        ],
+        [
+          "150.123",
+          null
+        ]
+      ],
+      "basis": "Workspace area sq ft (0.01..totalHomeSqFt, <=2dp)"
+    },
+    "totalHomeSqFtField": {
+      "field": "totalHomeSqFt",
+      "outputId": "deductibleThisYearCad",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1000.00",
+        300000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0.00",
+          null
+        ],
+        [
+          "-100.00",
+          null
+        ],
+        [
+          "100000.01",
+          null
+        ],
+        [
+          "1500.123",
+          null
+        ]
+      ],
+      "basis": "Total finished home area sq ft (workspaceSqFt..100000.00, <=2dp)"
+    },
+    "hoursPerWeekField": {
+      "field": "hoursPerWeek",
+      "outputId": "effectiveUseBps",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "42",
+        1000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0",
+          null
+        ],
+        [
+          "-5",
+          null
+        ],
+        [
+          "169",
+          null
+        ],
+        [
+          "40.5",
+          null
+        ]
+      ],
+      "basis": "Business hours per week (integer 1..168)"
+    },
+    "annualHomeExpensesField": {
+      "field": "annualHomeExpensesCad",
+      "outputId": "deductibleThisYearCad",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "15000.00",
+        150000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "20,000.00",
+          null
+        ],
+        [
+          "100.123",
+          null
+        ],
+        [
+          "10000000.01",
+          null
+        ]
+      ],
+      "basis": "Eligible annual home expenses in CAD (0.00..10000000.00, ungrouped, <=2dp)"
+    },
+    "netIncomeField": {
+      "field": "netBusinessIncomeBeforeHomeCad",
+      "outputId": "deductibleThisYearCad",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1500.00",
+        150000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-100.00",
+          null
+        ],
+        [
+          "50,000.00",
+          null
+        ],
+        [
+          "500.123",
+          null
+        ]
+      ],
+      "basis": "Net business income before home-office deduction in CAD (0.00..100000000.00)"
+    },
+    "mealsField": {
+      "field": "totalBusinessMealsCad",
+      "outputId": "deductibleMealsCad",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1200.00",
+        60000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-10.00",
+          null
+        ],
+        [
+          "1,200.00",
+          null
+        ],
+        [
+          "50.123",
+          null
+        ]
+      ],
+      "basis": "Total eligible business meals in CAD (0.00..10000000.00, 50% Line 8523)"
+    }
+  },
+  "boundaries": {
+    "lossCapCliff": {
+      "field": "netBusinessIncomeBeforeHomeCad",
+      "outputId": "carryForwardCad",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "1999.99",
+        1
+      ],
+      "at": [
+        "2000.00",
+        0
+      ],
+      "after": [
+        "2000.01",
+        0
+      ],
+      "basis": "ITA Sec. 18(12) loss cap cliff around C$2,000.00 raw home deduction: $1,999.99->$0.01 carry-forward, $2,000.00->$0"
+    },
+    "mealsHalfUpCliff": {
+      "field": "totalBusinessMealsCad",
+      "outputId": "deductibleMealsCad",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "0.01",
+        1
+      ],
+      "at": [
+        "0.02",
+        1
+      ],
+      "after": [
+        "0.03",
+        2
+      ],
+      "basis": "Line 8523 50% HALF_UP cent rounding: $0.01->$0.01, $0.02->$0.01, $0.03->$0.02"
+    }
+  }
+}
